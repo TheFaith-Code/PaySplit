@@ -128,3 +128,22 @@ def test_webhook_reversal_restores_wallet(client, monkeypatch):
     assert client.get("/v1/ledger/balances", headers=h).json()["wallet"] == 5000 * NGN
     assert client.get(f"/v1/cycles/{run['id']}", headers=h).json()["items"][0]["status"] == "reversed"
     assert ledger_is_balanced()
+
+
+def test_auth_rate_limit_blocks_many_attempts(client, monkeypatch):
+    monkeypatch.setattr(settings, "auth_rate_limit_per_minute", 2)
+    body = {"email": "nobody@example.com", "password": "password123"}
+    assert client.post("/v1/auth/login", json=body).status_code == 401
+    assert client.post("/v1/auth/login", json=body).status_code == 401
+    r = client.post("/v1/auth/login", json=body)
+    assert r.status_code == 429
+    assert int(r.headers["retry-after"]) >= 1
+
+
+def test_cors_preflight_allows_browser_client(client):
+    r = client.options("/v1/rules", headers={
+        "Origin": "https://app.example.com",
+        "Access-Control-Request-Method": "GET",
+    })
+    assert r.status_code == 200
+    assert r.headers["access-control-allow-origin"] == "*"

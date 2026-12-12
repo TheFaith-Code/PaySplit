@@ -10,3 +10,4 @@ services:
       - { key: PAYMENT_PROVIDER, value: paystack }
       - { key: PAYSTACK_SECRET_KEY, sync: false }
       - { key: EMBEDDED_WORKER, value: "true" } # free tier has no separate worker
+      - { key: CORS_ORIGINS, value: "*" }        # set your web client origin in production
