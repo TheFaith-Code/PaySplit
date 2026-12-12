@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import current_user, verified_user
 from app.db.session import get_db
-from app.engine.split import RuleSpec, SplitError, compute_split
+from app.engine.split import SplitError, compute_split
 from app.models import Income, Recipient, Rule, User
 from app.schemas import PreviewIn, PreviewOut, RuleIn, RuleOut
 from app.services.cycle_service import rule_specs

@@ -1,4 +1,5 @@
 import pytest
+
 from app.engine.split import OverAllocationError, RuleSpec, SplitError, compute_split
 
 NGN = 100  # kobo per naira

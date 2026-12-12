@@ -42,7 +42,9 @@ def other_day() -> int:
 
 def ledger_is_balanced() -> bool:
     with SessionLocal() as db:
-        total = lambda d: db.scalar(select(func.coalesce(func.sum(LedgerEntry.amount), 0)).where(LedgerEntry.direction == d))
+        def total(direction: str) -> int:
+            return db.scalar(select(func.coalesce(func.sum(LedgerEntry.amount), 0)).where(LedgerEntry.direction == direction))
+
         return total("debit") == total("credit")
 
 
