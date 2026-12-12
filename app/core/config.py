@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     max_transfer_attempts: int = 3
     worker_poll_seconds: int = 60
     embedded_worker: bool = False  # run the scheduler inside the API process (free-tier hosting)
+    cors_origins: str = "*"  # comma-separated list; "*" allows any browser origin
+    auth_rate_limit_per_minute: int = 10  # per IP per auth endpoint; 0 disables
+    auto_migrate: bool = True  # run `alembic upgrade head` on startup; false uses create_all (tests)
 
 
 settings = Settings()
