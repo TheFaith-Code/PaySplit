@@ -1,0 +1,18 @@
+$kind: http-request
+description: Trigger a pay cycle immediately (demo/testing). Idempotent per (income, period).
+url: "{{base_url}}/v1/cycles/run-now"
+method: POST
+headers:
+  content-type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "income_id": "{{income_id}}",
+      "period": {}
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 1000

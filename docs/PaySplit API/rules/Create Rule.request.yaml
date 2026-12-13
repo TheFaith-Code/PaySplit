@@ -1,0 +1,20 @@
+$kind: http-request
+description: ""
+url: "{{base_url}}/v1/rules"
+method: POST
+headers:
+  content-type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "recipient_id": "{{recipient_id}}",
+      "kind": "percent",
+      "value": 1000,
+      "priority": 1
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 2000

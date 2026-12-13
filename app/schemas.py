@@ -25,7 +25,12 @@ class TokenOut(BaseModel):
 
 
 class KycIn(BaseModel):
-    bvn: str = Field(pattern=r"^\d{11}$")
+    bvn: str = Field(pattern=r"^\d{11}$", description="11-digit Nigerian BVN")
+    selfie_image: str = Field(
+        min_length=64,
+        max_length=8_000_000,
+        description="Base64 selfie image. A data:image/...;base64, prefix is allowed.",
+    )
 
 
 class RecipientIn(BaseModel):

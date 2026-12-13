@@ -1,0 +1,20 @@
+$kind: http-request
+description: ""
+url: "{{base_url}}/v1/recipients"
+method: POST
+headers:
+  content-type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "label": "Mother",
+      "kind": "external",
+      "bank_code": "058",
+      "account_number": "0123456789"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 2000

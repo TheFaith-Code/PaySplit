@@ -1,0 +1,9 @@
+$kind: http-request
+description: ""
+url: "{{base_url}}/v1/rules/{rule_id}"
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 3000

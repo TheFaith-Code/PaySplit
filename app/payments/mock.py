@@ -14,3 +14,6 @@ class MockProvider:
         if recipient_code.endswith("0000"):
             return TransferResult("failed", reference, "mock: destination rejected")
         return TransferResult("success", reference)
+
+    def verify_transfer(self, reference: str) -> TransferResult:
+        return TransferResult("success", reference)

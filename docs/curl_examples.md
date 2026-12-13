@@ -5,7 +5,9 @@ TOKEN=$(curl -s $API/auth/signup -H 'content-type: application/json' \
   -d '{"email":"ada@example.com","password":"password123","full_name":"Ada"}' | jq -r .access_token)
 H="Authorization: Bearer $TOKEN"; J='content-type: application/json'
 
-curl -s -X POST $API/verification/kyc -H "$H" -H "$J" -d '{"bvn":"12345678901"}'
+# Mock KYC needs any valid Base64 image. With KYC_PROVIDER=dojah, use a real selfie photo.
+SELFIE="data:image/jpeg;base64,$(python -c "import base64;print(base64.b64encode(b'demo selfie placeholder').decode())")"
+curl -s -X POST $API/verification/kyc -H "$H" -H "$J" -d "{\"bvn\":\"12345678901\",\"selfie_image\":\"$SELFIE\"}"
 
 MOM=$(curl -s $API/recipients -H "$H" -H "$J" -d '{"label":"Mother","kind":"external","bank_code":"058","account_number":"0123456789"}' | jq -r .id)
 SAV=$(curl -s $API/recipients -H "$H" -H "$J" -d '{"label":"Savings","kind":"savings"}' | jq -r .id)

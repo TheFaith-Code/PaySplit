@@ -1,5 +1,6 @@
 """Run the demo flow against a live API. Usage: python scripts/demo_walkthrough.py [base_url]"""
 
+import base64
 import json
 import os
 import sys
@@ -25,7 +26,9 @@ def main():
     token = call("POST", "/auth/signup", {"email": email, "password": "password123", "full_name": "Ada"})["access_token"]
     print("1. signed up", email)
 
-    print("2. kyc:", call("POST", "/verification/kyc", {"bvn": "12345678901"}, token))
+    # The mock KYC provider only needs a valid Base64 image. With KYC_PROVIDER=dojah, send a real selfie.
+    selfie = "data:image/jpeg;base64," + base64.b64encode(b"demo selfie placeholder for the mock provider").decode()
+    print("2. kyc:", call("POST", "/verification/kyc", {"bvn": "12345678901", "selfie_image": selfie}, token))
 
     mom = call("POST", "/recipients", {"label": "Mother", "kind": "external", "bank_code": "058", "account_number": "0123456789"}, token)["id"]
     sav = call("POST", "/recipients", {"label": "Savings", "kind": "savings"}, token)["id"]

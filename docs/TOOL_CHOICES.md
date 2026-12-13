@@ -29,13 +29,15 @@ What I used, and why.
 - On free hosting there is no separate worker service, so `EMBEDDED_WORKER=true` runs the loop inside the API process. Database row locks (`SKIP LOCKED`) and the unique cycle constraint keep runs safe, but running more than one API instance with the embedded worker is not recommended. A separate worker process is used locally and in Docker Compose.
 
 ## Payments: provider interface with Paystack and a mock
-- `app/payments/base.py` defines a narrow `PaymentProvider` protocol: initiate a transfer, and read its status.
-- Paystack is used for the real sandbox demo. A deterministic mock is used in tests and local runs.
-- Webhooks are verified with HMAC-SHA512 over the raw body. Each transfer reference is deterministic per item and attempt, so a duplicate webhook cannot pay twice.
+- `app/payments/base.py` defines a narrow `PaymentProvider` protocol: resolve an account, create a recipient, initiate a transfer, and verify a transfer.
+- The Paystack adapter sends NGN transfers with a unique reference. A duplicate-reference response triggers a status check instead of a blind retry. HTTP 5xx responses are treated as an unknown outcome and wait for the webhook.
+- Webhooks are verified with HMAC-SHA512 over the raw body and the amount must match the run item. Each transfer reference is deterministic per item and attempt, so a duplicate webhook cannot pay twice.
 
-## Verification (KYC): stub behind an interface
-- The endpoint checks the BVN format and stores only the last 4 digits. This is clearly marked as a stub.
-- A real provider (for example Prembly or Dojah) plugs into `app/api/v1/verification.py` without changing the rest of the app.
+## Verification (KYC): Dojah for Nigeria
+- Dojah is a Nigerian identity provider with a passive liveness endpoint and a BVN-to-selfie match endpoint. Both are a single REST call, so no SDK is needed.
+- `app/kyc/` defines a small `KycProvider` protocol. The Dojah adapter runs liveness first, then the BVN face match; a user becomes `verified` only when both checks pass.
+- The full BVN and the selfie are never stored or logged. Only the last 4 BVN digits are saved, plus audit events with scores.
+- `KYC_PROVIDER=mock` is a deterministic local provider (a spoofed image and a BVN ending in 000 fail) so tests and the demo need no network or credits.
 
 ## Browser access and abuse control
 - CORS is enabled through `CORS_ORIGINS` (comma-separated, default `*`) so a web client in a browser can call the API.

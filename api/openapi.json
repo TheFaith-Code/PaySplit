@@ -94,6 +94,7 @@
           "verification"
         ],
         "summary": "Submit Kyc",
+        "description": "Verify a Nigerian BVN against a live selfie.\n\nTwo provider checks must pass: passive liveness on the selfie, then a face match\nbetween the selfie and the BVN photo on record. The full BVN and the selfie are\nnever stored; only the last 4 BVN digits are kept.",
         "operationId": "submit_kyc_v1_verification_kyc_post",
         "requestBody": {
           "content": {
@@ -947,12 +948,21 @@
           "bvn": {
             "type": "string",
             "pattern": "^\\d{11}$",
-            "title": "Bvn"
+            "title": "Bvn",
+            "description": "11-digit Nigerian BVN"
+          },
+          "selfie_image": {
+            "type": "string",
+            "maxLength": 8000000,
+            "minLength": 64,
+            "title": "Selfie Image",
+            "description": "Base64 selfie image. A data:image/...;base64, prefix is allowed."
           }
         },
         "type": "object",
         "required": [
-          "bvn"
+          "bvn",
+          "selfie_image"
         ],
         "title": "KycIn"
       },
@@ -1451,13 +1461,6 @@
           "type": {
             "type": "string",
             "title": "Error Type"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "ctx": {
-            "type": "object",
-            "title": "Context"
           }
         },
         "type": "object",

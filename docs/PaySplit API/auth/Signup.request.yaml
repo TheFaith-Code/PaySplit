@@ -1,0 +1,21 @@
+$kind: http-request
+description: ""
+url: "{{base_url}}/v1/auth/signup"
+method: POST
+headers:
+  content-type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "ada@example.com",
+      "password": "password123",
+      "full_name": "Ada Lovelace"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const body = pm.response.json();
+      if (body.access_token) pm.collectionVariables.set('token', body.access_token);
+    language: text/javascript
+order: 1000

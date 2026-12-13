@@ -1,0 +1,18 @@
+$kind: http-request
+description: ""
+url: "{{base_url}}/v1/verification/kyc"
+method: POST
+headers:
+  content-type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "bvn": "12345678901",
+      "selfie_image": "data:image/jpeg;base64,ZGVtbyBzZWxmaWUgaW1hZ2UgcGxhY2Vob2xkZXIgZm9yIHRoZSBtb2NrIEtZQyBwcm92aWRlcg=="
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 1000
