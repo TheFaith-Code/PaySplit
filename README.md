@@ -1,4 +1,4 @@
-# PaySplit API
+# PaySplit API(https://paysplit-8kb4.onrender.com/docs)
 
 Backend that splits a user's salary across savings and people on every pay cycle, per user-defined rules.
 
@@ -106,7 +106,7 @@ the sandbox pay-in endpoint still demonstrates the split.
 **Upgrade note:** this version adds sessions. Tokens issued by an older build stop working after
 the deploy; sign in again.
 
-## Demo (3–5 min)
+## Demo (3–5 min)(https://www.loom.com/share/69ec29bd837a49908fb67f2dcfa101f3)
 Run `python scripts/demo_walkthrough.py https://<service>.onrender.com` (no extra packages). It shows:
 1. Sign up and JWT.
 2. KYC (BVN + selfie).
