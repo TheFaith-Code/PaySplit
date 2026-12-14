@@ -1,7 +1,7 @@
 # curl walkthrough (amounts are kobo; percent is basis points)
 Requires `jq`.
 ```bash
-API=https://paysplit-api.onrender.com/v1
+API=https://paysplit-8kb4.onrender.com/v1
 TOKEN=$(curl -s $API/auth/signup -H 'content-type: application/json' \
   -d '{"email":"ada@example.com","password":"password123","full_name":"Ada"}' | jq -r .access_token)
 A="Authorization: Bearer $TOKEN"; J='content-type: application/json'

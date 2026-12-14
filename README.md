@@ -1,6 +1,6 @@
 # PaySplit API
 
-Live API: https://paysplit-api.onrender.com
+Live API: https://paysplit-8kb4.onrender.com
 
 PaySplit splits a user's salary into wallets and recipients by user-defined rules, every pay cycle.
 It is a FastAPI backend (Python 3.12, PostgreSQL via Neon, Dojah for Nigerian KYC, Paystack sandbox for payments, ZeptoMail SMTP for emails).
@@ -36,7 +36,7 @@ Disbursement is blocked until the user is verified. Verified users have per-tran
 - Ledger: `GET /v1/ledger/balances`, `GET /v1/ledger/entries`, `GET /v1/ledger/summary`, `GET /v1/ledger/statement`.
 - Notifications and audit: `GET /v1/notifications`, `GET /v1/audit/events`.
 
-Webhook: `POST /v1/webhooks/paystack` (Paystack signs it with HMAC-SHA512). Set the Paystack dashboard webhook URL to `https://paysplit-api.onrender.com/v1/webhooks/paystack`.
+Webhook: `POST /v1/webhooks/paystack` (Paystack signs it with HMAC-SHA512). Set the Paystack dashboard webhook URL to `https://paysplit-8kb4.onrender.com/v1/webhooks/paystack`.
 
 ## Money and safety
 - Amounts are integer kobo; percents are basis points.
@@ -53,12 +53,12 @@ Webhook: `POST /v1/webhooks/paystack` (Paystack signs it with HMAC-SHA512). Set 
 3. Set `DATABASE_URL` to the Neon string.
 4. Set `PAYSTACK_SECRET_KEY` to a test key. Disable transfer OTP in the Paystack dashboard.
 5. Set `DOJAH_APP_ID` and `DOJAH_SECRET_KEY`; fund the Dojah wallet.
-6. Set `APP_BASE_URL=https://paysplit-api.onrender.com` and the ZeptoMail SMTP values.
+6. Set `APP_BASE_URL=https://paysplit-8kb4.onrender.com` and the ZeptoMail SMTP values.
 7. Redeploy, then open `/docs` and `/health`.
 
 ## Deliverables
 - OpenAPI: `api/openapi.json`; Swagger UI at `/docs`.
 - Postman: `docs/PaySplit.postman_collection.json`.
-- Demo script: `python scripts/demo_walkthrough.py https://paysplit-api.onrender.com`.
+- Demo script: `python scripts/demo_walkthrough.py https://paysplit-8kb4.onrender.com`.
 - Migrations: `migrations/`.
 - Tool choices: `docs/TOOL_CHOICES.md`.

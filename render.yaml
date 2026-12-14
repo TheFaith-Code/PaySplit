@@ -8,7 +8,7 @@ services:
       - { key: ENVIRONMENT, value: production }
       - { key: DATABASE_URL, sync: false }      # Neon connection string
       - { key: JWT_SECRET, generateValue: true } # 64 hex chars
-      - { key: APP_BASE_URL, sync: false }       # e.g. https://paysplit-api.onrender.com
+      - { key: APP_BASE_URL, sync: false }       # e.g. https://paysplit-8kb4.onrender.com
       - { key: PAYMENT_PROVIDER, value: paystack }
       - { key: PAYSTACK_SECRET_KEY, sync: false }
       - { key: ALLOW_SIMULATED_PAYIN, value: "true" } # demo sandbox pay-ins; false at launch
