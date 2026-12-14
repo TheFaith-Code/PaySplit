@@ -22,7 +22,60 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     full_name: Mapped[str] = mapped_column(String(255))
     kyc_status: Mapped[str] = mapped_column(String(20), default="unverified")
+    kyc_tier: Mapped[int] = mapped_column(Integer, default=0)  # 0 unverified, 1 BVN + liveness
     bvn_last4: Mapped[str | None] = mapped_column(String(4), nullable=True)  # never store the full BVN
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class AuthSession(Base):
+    """One row per sign-in. The JWT carries the session id, so logout can revoke it."""
+    __tablename__ = "sessions"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    user_agent: Mapped[str] = mapped_column(String(255), default="")
+    ip: Mapped[str] = mapped_column(String(45), default="")
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class PasswordResetToken(Base):
+    """Single-use reset token. Only its hash is stored."""
+    __tablename__ = "password_reset_tokens"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class CollectionAccount(Base):
+    """A dedicated virtual account that receives salary before it is split."""
+    __tablename__ = "collection_accounts"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), unique=True, index=True)
+    provider: Mapped[str] = mapped_column(String(20), default="paystack")
+    customer_code: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    account_number: Mapped[str] = mapped_column(String(20), unique=True, index=True)
+    account_name: Mapped[str] = mapped_column(String(255), default="")
+    bank_name: Mapped[str] = mapped_column(String(100), default="")
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class PayIn(Base):
+    """Money received into a collection account. Its provider reference is unique."""
+    __tablename__ = "pay_ins"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    collection_account_id: Mapped[str] = mapped_column(ForeignKey("collection_accounts.id"))
+    provider_reference: Mapped[str] = mapped_column(String(100), unique=True, index=True)
+    amount: Mapped[int] = mapped_column(BigInteger)
+    status: Mapped[str] = mapped_column(String(20), default="received")  # received|processed|held
+    run_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
@@ -71,6 +124,9 @@ class CycleRun(Base):
     amount: Mapped[int] = mapped_column(BigInteger)
     unallocated: Mapped[int] = mapped_column(BigInteger, default=0)
     status: Mapped[str] = mapped_column(String(20), default="pending")  # processing|completed|partial|failed
+    trigger: Mapped[str] = mapped_column(String(20), default="schedule")  # schedule|manual|payin
+    payin_id: Mapped[str | None] = mapped_column(String(32), nullable=True, unique=True, index=True)
+    notified: Mapped[bool] = mapped_column(Boolean, default=False)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     items: Mapped[list["RunItem"]] = relationship(order_by="RunItem.created_at")
@@ -110,4 +166,15 @@ class AuditEvent(Base):
     user_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
     event: Mapped[str] = mapped_column(String(60))
     payload: Mapped[str] = mapped_column(Text, default="{}")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    type: Mapped[str] = mapped_column(String(40))
+    title: Mapped[str] = mapped_column(String(160))
+    body: Mapped[str] = mapped_column(Text, default="")
+    read: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

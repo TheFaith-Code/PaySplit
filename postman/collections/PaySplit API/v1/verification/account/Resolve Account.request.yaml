@@ -1,0 +1,53 @@
+$kind: http-request
+description: Bank account name check before adding a recipient.
+url: "{{baseUrl}}/v1/verification/account?account_number=0995253031&bank_code=96412"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  - key: account_number
+    value: "0995253031"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "title": "Account Number",
+            "type": "string",
+            "pattern": "^\\d{10}$"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+  - key: bank_code
+    value: "96412"
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "title": "Bank Code",
+            "type": "string",
+            "pattern": "^\\d{3,6}$"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      }
+body:
+  type: text
+  content: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearerToken}}"
+settings: {}
+examples: ./.resources/Resolve Account.resources/examples
+order: 1000

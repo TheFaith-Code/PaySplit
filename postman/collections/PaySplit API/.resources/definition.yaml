@@ -1,0 +1,4 @@
+$kind: collection
+description: Automatic salary splitting. Money is integer kobo; percent rules are basis points.
+variables:
+  baseUrl: /

@@ -1,0 +1,47 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/v1/auth/signup"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "AThblZAWufILEMy@PVlpfqZkEoDFOZX.zpvd",
+      "password": "stringstring",
+      "full_name": "string"
+    }
+  $type: |-
+    {
+      "title": "SignupIn",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "title": "Email",
+          "format": "email"
+        },
+        "password": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 72,
+          "title": "Password"
+        },
+        "full_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "title": "Full Name"
+        }
+      },
+      "required": [
+        "email",
+        "password",
+        "full_name"
+      ]
+    }
+settings: {}
+examples: ./.resources/Signup.resources/examples
+order: 1000

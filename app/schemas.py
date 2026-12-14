@@ -22,6 +22,35 @@ class LoginIn(BaseModel):
 class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
+    expires_in: int | None = None
+
+
+class PasswordResetRequestIn(BaseModel):
+    email: EmailStr
+
+
+class PasswordResetRequestOut(BaseModel):
+    message: str
+    dev_token: str | None = Field(default=None, description="Only returned outside production for testing.")
+
+
+class PasswordResetConfirmIn(BaseModel):
+    token: str = Field(min_length=16, max_length=200)
+    new_password: str = Field(min_length=8, max_length=72)
+
+
+class ChangePasswordIn(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8, max_length=72)
+
+
+class SessionOut(ORM):
+    id: str
+    user_agent: str
+    ip: str
+    created_at: datetime
+    expires_at: datetime
+    revoked_at: datetime | None
 
 
 class KycIn(BaseModel):
@@ -55,6 +84,27 @@ class RecipientOut(ORM):
     account_name: str | None
 
 
+class RecipientUpdateIn(BaseModel):
+    label: str | None = Field(default=None, min_length=1, max_length=100)
+    bank_code: str | None = Field(default=None, pattern=r"^\d{3,6}$")
+    account_number: str | None = Field(default=None, pattern=r"^\d{10}$")
+
+
+class WalletIn(BaseModel):
+    label: str = Field(min_length=1, max_length=100)
+
+
+class WalletUpdateIn(BaseModel):
+    label: str = Field(min_length=1, max_length=100)
+
+
+class WalletOut(BaseModel):
+    id: str
+    label: str
+    balance: int
+    total_in: int
+
+
 class RuleIn(BaseModel):
     recipient_id: str
     kind: Literal["percent", "fixed", "remainder"]
@@ -68,6 +118,13 @@ class RuleIn(BaseModel):
         if self.kind == "fixed" and self.value <= 0:
             raise ValueError("fixed value must be positive kobo")
         return self
+
+
+class RuleUpdateIn(BaseModel):
+    recipient_id: str | None = None
+    kind: Literal["percent", "fixed", "remainder"] | None = None
+    value: int | None = Field(default=None, ge=0)
+    priority: int | None = None
 
 
 class RuleOut(ORM):
@@ -84,11 +141,44 @@ class IncomeIn(BaseModel):
     start_date: date | None = None
 
 
+class IncomeUpdateIn(BaseModel):
+    amount: int | None = Field(default=None, gt=0)
+    pay_day: int | None = Field(default=None, ge=1, le=31)
+
+
 class IncomeOut(ORM):
     id: str
     amount: int
     pay_day: int
     next_run_date: date
+
+
+class CollectionAccountOut(ORM):
+    id: str
+    provider: str
+    account_number: str
+    account_name: str
+    bank_name: str
+    active: bool
+
+
+class PayInIn(BaseModel):
+    amount: int = Field(gt=0, description="kobo; sandbox only")
+
+
+class PayInOut(ORM):
+    id: str
+    provider_reference: str
+    amount: int
+    status: str
+    run_id: str | None
+    error: str | None
+    created_at: datetime
+
+
+class PayInResultOut(BaseModel):
+    payin: PayInOut
+    run: "RunOut | None" = None
 
 
 class PreviewIn(BaseModel):
@@ -129,6 +219,8 @@ class RunOut(ORM):
     amount: int
     unallocated: int
     status: str
+    trigger: str
+    payin_id: str | None
     error: str | None
     created_at: datetime
     items: list[RunItemOut]
@@ -142,3 +234,25 @@ class LedgerEntryOut(ORM):
     amount: int
     memo: str
     created_at: datetime
+
+
+class NotificationOut(ORM):
+    id: str
+    type: str
+    title: str
+    body: str
+    read: bool
+    created_at: datetime
+
+
+class StatementOut(BaseModel):
+    start_date: date | None
+    end_date: date | None
+    opening_balance: int
+    closing_balance: int
+    total_in: int
+    total_out: int
+    entries: list[LedgerEntryOut]
+
+
+PayInResultOut.model_rebuild()

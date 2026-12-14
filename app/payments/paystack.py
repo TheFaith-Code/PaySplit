@@ -2,7 +2,7 @@ import logging
 
 import httpx
 
-from app.payments.base import ProviderError, ProviderTimeout, TransferResult
+from app.payments.base import ProviderError, ProviderTimeout, TransferResult, VirtualAccount
 
 log = logging.getLogger(__name__)
 
@@ -68,6 +68,42 @@ class PaystackProvider:
         if not name:
             raise ProviderError("Paystack returned no account name")
         return name
+
+    def create_customer(self, email: str, name: str) -> str:
+        first, _, last = name.strip().partition(" ")
+        payload = {"email": email, "first_name": first or "PaySplit", "last_name": last or "Customer"}
+        try:
+            data = self._call("POST", "/customer", json=payload)
+        except ProviderError as e:
+            if "exist" not in str(e).lower():
+                raise
+            data = self._find_customer(email)
+        code = (data or {}).get("customer_code")
+        if not code:
+            raise ProviderError("Paystack returned no customer code")
+        return code
+
+    def _find_customer(self, email: str) -> dict | None:
+        data = self._call("GET", "/customer", params={"email": email})
+        if isinstance(data, list):
+            return data[0] if data else None
+        return data
+
+    def create_dedicated_account(self, customer_code: str) -> VirtualAccount:
+        """Assign a dedicated NUBAN to the customer. Sandbox accounts need the same dashboard setup."""
+        data = self._call("POST", "/dedicated_account", json={
+            "customer": customer_code, "preferred_bank": "wema-bank"})
+        data = data or {}
+        number = data.get("account_number")
+        if not number:
+            raise ProviderError("Paystack returned no dedicated account number")
+        bank = data.get("bank") or {}
+        return VirtualAccount(
+            account_number=str(number),
+            account_name=data.get("account_name") or "PaySplit Collection",
+            bank_name=bank.get("name") or "Wema Bank",
+            customer_code=customer_code,
+        )
 
     def create_recipient(self, name: str, account_number: str, bank_code: str) -> str:
         data = self._call("POST", "/transferrecipient", json={

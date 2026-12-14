@@ -1,0 +1,184 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/v1/cycles/run-now"
+  method: POST
+  headers:
+    - key: Content-Type
+      value: application/json
+    - key: Accept
+      value: application/json
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+  body:
+    type: json
+    content: |-
+      {
+        "income_id": "string",
+        "period": null
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "id": "string",
+        "income_id": "string",
+        "period": "string",
+        "amount": 6377,
+        "unallocated": 3606,
+        "status": "string",
+        "error": "string",
+        "created_at": "1958-01-07T08:05:41.213Z",
+        "items": [
+          {
+            "id": "string",
+            "rule_id": "string",
+            "recipient_id": "string",
+            "amount": 2708,
+            "status": "string",
+            "attempts": 7907,
+            "provider_reference": "string",
+            "error": null
+          },
+          {
+            "id": "string",
+            "rule_id": "string",
+            "recipient_id": "string",
+            "amount": 720,
+            "status": "string",
+            "attempts": 2474,
+            "provider_reference": null,
+            "error": null
+          }
+        ]
+      }
+    $type: |-
+      {
+        "title": "RunOut",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "income_id": {
+            "type": "string",
+            "title": "Income Id"
+          },
+          "period": {
+            "type": "string",
+            "title": "Period"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "unallocated": {
+            "type": "integer",
+            "title": "Unallocated"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "error": {
+            "title": "Error",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "title": "Items",
+            "items": {
+              "title": "RunItemOut",
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "title": "Id"
+                },
+                "rule_id": {
+                  "type": "string",
+                  "title": "Rule Id"
+                },
+                "recipient_id": {
+                  "type": "string",
+                  "title": "Recipient Id"
+                },
+                "amount": {
+                  "type": "integer",
+                  "title": "Amount"
+                },
+                "status": {
+                  "type": "string",
+                  "title": "Status"
+                },
+                "attempts": {
+                  "type": "integer",
+                  "title": "Attempts"
+                },
+                "provider_reference": {
+                  "title": "Provider Reference",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "error": {
+                  "title": "Error",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "rule_id",
+                "recipient_id",
+                "amount",
+                "status",
+                "attempts",
+                "provider_reference",
+                "error"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "income_id",
+          "period",
+          "amount",
+          "unallocated",
+          "status",
+          "error",
+          "created_at",
+          "items"
+        ]
+      }
+order: 1000

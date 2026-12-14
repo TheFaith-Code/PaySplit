@@ -10,7 +10,7 @@ from app.models import User
 from app.payments import get_provider
 from app.payments.base import PaymentProvider, ProviderError
 from app.schemas import KycIn
-from app.services import audit
+from app.services import audit, notifications
 
 router = APIRouter(prefix="/verification", tags=["verification"])
 
@@ -25,6 +25,7 @@ def submit_kyc(body: KycIn, user: User = Depends(current_user), db: Session = De
     never stored; only the last 4 BVN digits are kept.
     """
     selfie = strip_data_uri(body.selfie_image)
+    audit.log_event(db, user.id, "kyc.submitted")
     try:
         liveness = provider.check_liveness(selfie)
     except KycError as e:
@@ -32,6 +33,9 @@ def submit_kyc(body: KycIn, user: User = Depends(current_user), db: Session = De
 
     if not liveness.passed or liveness.score < settings.kyc_liveness_threshold:
         audit.log_event(db, user.id, "kyc.liveness_failed", score=liveness.score)
+        notifications.notify(
+            db, user, "kyc.failed", "Identity check failed",
+            "Your selfie did not pass the liveness check. Submit a new selfie in good light.", email=True)
         db.commit()
         raise HTTPException(422, liveness.detail or "Liveness check failed. Submit a new selfie.")
 
@@ -42,12 +46,20 @@ def submit_kyc(body: KycIn, user: User = Depends(current_user), db: Session = De
 
     if not matched or confidence < settings.kyc_face_match_threshold:
         audit.log_event(db, user.id, "kyc.bvn_mismatch", confidence=confidence)
+        notifications.notify(
+            db, user, "kyc.failed", "Identity check failed",
+            "Your BVN details did not match the selfie. Check the BVN and try again.", email=True)
         db.commit()
         raise HTTPException(422, "BVN details do not match the selfie. Check the BVN and try again.")
 
     user.kyc_status = "verified"
+    user.kyc_tier = 1
     user.bvn_last4 = body.bvn[-4:]
     audit.log_event(db, user.id, "kyc.verified", liveness_score=liveness.score, face_match=confidence)
+    notifications.notify(
+        db, user, "kyc.verified", "Identity verified",
+        "Your identity check passed. You can now create rules and receive salary into your PaySplit account.",
+        email=True)
     db.commit()
     return {
         "kyc_status": user.kyc_status,

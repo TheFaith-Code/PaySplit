@@ -1,0 +1,76 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/v1/rules"
+  method: GET
+  headers:
+    - key: Accept
+      value: application/json
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      [
+        {
+          "id": "string",
+          "recipient_id": "string",
+          "kind": "string",
+          "value": 6854,
+          "priority": 7403
+        },
+        {
+          "id": "string",
+          "recipient_id": "string",
+          "kind": "string",
+          "value": 6880,
+          "priority": 1600
+        }
+      ]
+    $type: |-
+      {
+        "type": "array",
+        "title": "Response List Rules V1 Rules Get",
+        "items": {
+          "title": "RuleOut",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "title": "Id"
+            },
+            "recipient_id": {
+              "type": "string",
+              "title": "Recipient Id"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind"
+            },
+            "value": {
+              "type": "integer",
+              "title": "Value"
+            },
+            "priority": {
+              "type": "integer",
+              "title": "Priority"
+            }
+          },
+          "required": [
+            "id",
+            "recipient_id",
+            "kind",
+            "value",
+            "priority"
+          ]
+        }
+      }
+order: 1000

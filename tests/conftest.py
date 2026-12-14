@@ -3,6 +3,9 @@ import os
 os.environ["DATABASE_URL"] = "sqlite:///./test_paysplit.db"
 os.environ["PAYMENT_PROVIDER"] = "mock"
 os.environ["AUTO_MIGRATE"] = "false"  # tests create tables directly
+os.environ["EMAIL_ENABLED"] = "false"
+os.environ["ENVIRONMENT"] = "development"
+os.environ["ALLOW_SIMULATED_PAYIN"] = "true"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

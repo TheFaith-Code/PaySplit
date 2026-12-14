@@ -5,5 +5,11 @@ workspace:
 localResources:
   specs:
     - ../api/openapi.json
+    - ../postman/specs/PaySplit API/index.json
+    - ../postman/specs/PaySplit API-1/index.json
   collections:
     - ../docs/PaySplit API
+resourceNameMappings:
+  specs:
+    - ../postman/specs/PaySplit API/index.json: PaySplit API
+    - ../postman/specs/PaySplit API-1/index.json: PaySplit API

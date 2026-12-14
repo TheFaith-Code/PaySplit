@@ -1,0 +1,72 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/v1/recipients"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "label": "string",
+      "kind": "savings",
+      "bank_code": null,
+      "account_number": null
+    }
+  $type: |-
+    {
+      "title": "RecipientIn",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "title": "Label"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "savings",
+            "external"
+          ],
+          "title": "Kind"
+        },
+        "bank_code": {
+          "title": "Bank Code",
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{3,6}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "account_number": {
+          "title": "Account Number",
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{10}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "label",
+        "kind"
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearerToken}}"
+settings: {}
+examples: ./.resources/Create Recipient.resources/examples
+order: 2000

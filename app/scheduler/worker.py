@@ -12,6 +12,7 @@ from app.models import CycleRun, Income, User
 from app.payments import get_provider
 from app.payments.base import PaymentProvider
 from app.services import cycle_service
+from app.services import ledger_service as ledger
 from app.services.schedule import next_pay_date
 
 log = logging.getLogger("worker")
@@ -30,11 +31,17 @@ def run_once(db: Session, provider: PaymentProvider, today: date | None = None) 
             break
         try:
             user = db.get(User, income.user_id)
-            if user.kyc_status != "verified":
+            if not user or user.kyc_status != "verified" or user.kyc_tier < 1:
                 skipped.add(income.id)
                 db.rollback()
                 continue
-            run = cycle_service.start_run(db, income, f"{income.next_run_date:%Y-%m}")
+            # Only split money that has actually arrived in the dedicated account.
+            if ledger.balance(db, ledger.collection_account(income.user_id)) < income.amount:
+                skipped.add(income.id)
+                db.rollback()
+                continue
+            run = cycle_service.start_run(db, income, f"{income.next_run_date:%Y-%m}",
+                                          amount=income.amount, trigger="schedule")
             cycle_service.execute_run(db, run, provider)
             income.next_run_date = next_pay_date(income.pay_day, income.next_run_date)
             db.commit()
