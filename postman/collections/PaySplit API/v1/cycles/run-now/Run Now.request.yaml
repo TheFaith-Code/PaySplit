@@ -1,0 +1,48 @@
+$kind: http-request
+description: Trigger a pay cycle immediately (demo/testing). Idempotent per (income, period).
+url: "{{baseUrl}}/v1/cycles/run-now"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "income_id": "string",
+      "period": "CZfE3"
+    }
+  $type: |-
+    {
+      "title": "RunNowIn",
+      "type": "object",
+      "properties": {
+        "income_id": {
+          "type": "string",
+          "title": "Income Id"
+        },
+        "period": {
+          "title": "Period",
+          "description": "defaults to current YYYY-MM",
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9A-Za-z\\-]{1,20}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "income_id"
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearerToken}}"
+settings: {}
+examples: ./.resources/Run Now.resources/examples
+order: 1000

@@ -1,0 +1,12 @@
+$kind: http-request
+description: Bank account name check before adding a recipient.
+url: "{{base_url}}/v1/verification/account"
+method: GET
+queryParams:
+  account_number: "{{account_number}}"
+  bank_code: "{{bank_code}}"
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 2000

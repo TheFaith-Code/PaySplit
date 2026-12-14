@@ -1,0 +1,35 @@
+$kind: http-request
+description: Show how an amount would be split with the current rules, without moving money.
+url: "{{baseUrl}}/v1/rules/preview"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "amount": 5212
+    }
+  $type: |-
+    {
+      "title": "PreviewIn",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "integer",
+          "title": "Amount",
+          "description": "kobo"
+        }
+      },
+      "required": [
+        "amount"
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearerToken}}"
+settings: {}
+examples: ./.resources/Preview.resources/examples
+order: 1000

@@ -8,6 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAMPLE = {
     "email": "ada@example.com", "password": "password123", "full_name": "Ada Lovelace",
     "bvn": "12345678901", "label": "Mother", "kind": "percent", "bank_code": "058",
+    "selfie_image": "data:image/jpeg;base64,ZGVtbyBzZWxmaWUgaW1hZ2UgcGxhY2Vob2xkZXIgZm9yIHRoZSBtb2NrIEtZQyBwcm92aWRlcg==",
     "account_number": "0123456789", "recipient_id": "{{recipient_id}}",
     "rule_id": "{{rule_id}}", "income_id": "{{income_id}}", "amount": 60000000,
     "pay_day": 25, "value": 1000, "priority": 1, "account": "ada@example.com",

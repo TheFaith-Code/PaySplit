@@ -1,0 +1,35 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/v1/verification/kyc"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "bvn": "01934349820"
+    }
+  $type: |-
+    {
+      "title": "KycIn",
+      "type": "object",
+      "properties": {
+        "bvn": {
+          "type": "string",
+          "pattern": "^\\d{11}$",
+          "title": "Bvn"
+        }
+      },
+      "required": [
+        "bvn"
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearerToken}}"
+settings: {}
+examples: ./.resources/Submit Kyc.resources/examples
+order: 1000

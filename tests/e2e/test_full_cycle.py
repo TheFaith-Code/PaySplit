@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import hmac
 import json
@@ -12,13 +13,15 @@ from app.payments import get_provider
 from app.scheduler.worker import run_once
 
 NGN = 100
+SELFIE = base64.b64encode(b"live selfie image bytes in front of a camera" * 2).decode()
 
 
 def setup_user(client):
     r = client.post("/v1/auth/signup", json={"email": "ada@example.com", "password": "password123", "full_name": "Ada"})
     assert r.status_code == 201
     h = {"Authorization": f"Bearer {r.json()['access_token']}"}
-    assert client.post("/v1/verification/kyc", json={"bvn": "12345678901"}, headers=h).status_code == 200
+    r = client.post("/v1/verification/kyc", json={"bvn": "12345678901", "selfie_image": SELFIE}, headers=h)
+    assert r.status_code == 200, r.text
     return h
 
 
@@ -110,6 +113,29 @@ def test_kyc_required_and_auth_required(client):
     assert client.post("/v1/income", json={"amount": 100, "pay_day": 1}, headers=h).status_code == 403
 
 
+def test_kyc_rejects_spoof_and_bvn_mismatch(client):
+    r = client.post("/v1/auth/signup", json={"email": "k@example.com", "password": "password123", "full_name": "K"})
+    h = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    spoof = base64.b64encode(b"spoof: a printed photo of a face held up to the camera" * 2).decode()
+    r = client.post("/v1/verification/kyc", json={"bvn": "12345678901", "selfie_image": spoof}, headers=h)
+    assert r.status_code == 422
+    assert "liveness" in r.json()["detail"].lower()
+
+    r = client.post("/v1/verification/kyc", json={"bvn": "12345678000", "selfie_image": SELFIE}, headers=h)
+    assert r.status_code == 422
+    assert "bvn" in r.json()["detail"].lower()
+
+    r = client.get("/v1/rules", headers=h)
+    assert r.status_code == 200  # GET rules only needs a login
+    r = client.post("/v1/income", json={"amount": 100, "pay_day": 1}, headers=h)
+    assert r.status_code == 403  # still unverified
+
+    data_uri = "data:image/jpeg;base64," + SELFIE
+    r = client.post("/v1/verification/kyc", json={"bvn": "12345678901", "selfie_image": data_uri}, headers=h)
+    assert r.status_code == 200
+    assert r.json()["kyc_status"] == "verified"
+
+
 def test_webhook_reversal_restores_wallet(client, monkeypatch):
     monkeypatch.setattr(settings, "paystack_secret_key", "sk_test_x")
     h = setup_user(client)
@@ -119,7 +145,7 @@ def test_webhook_reversal_restores_wallet(client, monkeypatch):
     run = client.post("/v1/cycles/run-now", json={"income_id": inc["id"]}, headers=h).json()
     ref = run["items"][0]["provider_reference"]
 
-    body = json.dumps({"event": "transfer.reversed", "data": {"reference": ref}}).encode()
+    body = json.dumps({"event": "transfer.reversed", "data": {"reference": ref, "amount": 1000 * NGN}}).encode()
     sig = hmac.new(b"sk_test_x", body, hashlib.sha512).hexdigest()
     assert client.post("/v1/webhooks/paystack", content=body, headers={"x-paystack-signature": "bad"}).status_code == 401
     assert client.post("/v1/webhooks/paystack", content=body, headers={"x-paystack-signature": sig}).status_code == 200

@@ -1,0 +1,17 @@
+$kind: collection
+description: Automatic salary splitting API. Amounts are kobo; percent values are basis points.
+variables:
+  base_url: http://127.0.0.1:8000
+  token: ""
+  recipient_id: ""
+  rule_id: ""
+  income_id: ""
+  run_id: ""
+  account_number: "0123456789"
+  bank_code: "058"
+auth:
+  - id: 525c6e6a-06ae-4394-8066-2774ed69a84e
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: "{{token}}"

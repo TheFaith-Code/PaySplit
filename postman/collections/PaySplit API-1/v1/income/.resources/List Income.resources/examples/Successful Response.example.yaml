@@ -1,0 +1,70 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/v1/income"
+  method: GET
+  headers:
+    - key: Accept
+      value: application/json
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      [
+        {
+          "id": "string",
+          "amount": 1209,
+          "pay_day": 4726,
+          "next_run_date": "1965-02-01"
+        },
+        {
+          "id": "string",
+          "amount": 9138,
+          "pay_day": 5160,
+          "next_run_date": "1996-08-25"
+        }
+      ]
+    $type: |-
+      {
+        "type": "array",
+        "title": "Response List Income V1 Income Get",
+        "items": {
+          "title": "IncomeOut",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "title": "Id"
+            },
+            "amount": {
+              "type": "integer",
+              "title": "Amount"
+            },
+            "pay_day": {
+              "type": "integer",
+              "title": "Pay Day"
+            },
+            "next_run_date": {
+              "type": "string",
+              "title": "Next Run Date",
+              "format": "date"
+            }
+          },
+          "required": [
+            "id",
+            "amount",
+            "pay_day",
+            "next_run_date"
+          ]
+        }
+      }
+order: 1000

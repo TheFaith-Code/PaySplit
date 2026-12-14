@@ -1,0 +1,5 @@
+$kind: http-request
+description: ""
+url: "{{base_url}}/v1/webhooks/paystack"
+method: POST
+order: 1000

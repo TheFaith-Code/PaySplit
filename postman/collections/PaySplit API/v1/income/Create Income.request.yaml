@@ -1,0 +1,56 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/v1/income"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "amount": 3389,
+      "pay_day": 24,
+      "start_date": null
+    }
+  $type: |-
+    {
+      "title": "IncomeIn",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "integer",
+          "title": "Amount",
+          "description": "kobo"
+        },
+        "pay_day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31,
+          "title": "Pay Day"
+        },
+        "start_date": {
+          "title": "Start Date",
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "amount",
+        "pay_day"
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearerToken}}"
+settings: {}
+examples: ./.resources/Create Income.resources/examples
+order: 2000

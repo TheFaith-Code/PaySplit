@@ -1,0 +1,5 @@
+$kind: collection
+name: PaySplit API
+description: Automatic salary splitting. Money is integer kobo; percent rules are basis points.
+variables:
+  baseUrl: /

@@ -1,3 +1,5 @@
+import hashlib
+import secrets
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
@@ -14,10 +16,25 @@ def verify_password(password: str, hashed: str) -> bool:
     return bcrypt.checkpw(password.encode(), hashed.encode())
 
 
-def create_token(user_id: str) -> str:
-    exp = datetime.now(timezone.utc) + timedelta(minutes=settings.jwt_expire_minutes)
-    return jwt.encode({"sub": user_id, "exp": exp}, settings.jwt_secret, algorithm="HS256")
+def token_expiry() -> datetime:
+    return datetime.now(timezone.utc) + timedelta(minutes=settings.jwt_expire_minutes)
+
+
+def create_token(user_id: str, session_id: str) -> str:
+    return jwt.encode(
+        {"sub": user_id, "sid": session_id, "exp": token_expiry(), "iat": datetime.now(timezone.utc)},
+        settings.jwt_secret,
+        algorithm="HS256",
+    )
 
 
 def decode_token(token: str) -> dict:
-    return jwt.decode(token, settings.jwt_secret, algorithms=["HS256"])
+    return jwt.decode(token, settings.jwt_secret, algorithms=["HS256"], options={"require": ["exp", "sub", "sid"]})
+
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def new_secret_token() -> str:
+    return secrets.token_urlsafe(32)

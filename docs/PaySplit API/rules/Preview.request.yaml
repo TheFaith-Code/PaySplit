@@ -1,0 +1,17 @@
+$kind: http-request
+description: Show how an amount would be split with the current rules, without moving money.
+url: "{{base_url}}/v1/rules/preview"
+method: POST
+headers:
+  content-type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "amount": 60000000
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 4000

@@ -6,10 +6,15 @@ from sqlalchemy.orm import Session
 from app.models import LedgerEntry
 
 SALARY_SOURCE = "external:salary"
+PAYIN_SOURCE = "external:payin"
 
 
 def wallet_account(user_id: str) -> str:
     return f"user:{user_id}:wallet"
+
+
+def collection_account(user_id: str) -> str:
+    return f"user:{user_id}:collection"
 
 
 def recipient_account(recipient_id: str) -> str:
@@ -33,4 +38,13 @@ def balance(db: Session, account: str) -> int:
     def total(direction: str) -> int:
         return db.scalar(select(func.coalesce(func.sum(LedgerEntry.amount), 0)).where(
             LedgerEntry.account == account, LedgerEntry.direction == direction)) or 0
+    return total("credit") - total("debit")
+
+
+def balance_at(db: Session, account: str, at) -> int:
+    """Balance at the start of a day, for statements."""
+    def total(direction: str) -> int:
+        return db.scalar(select(func.coalesce(func.sum(LedgerEntry.amount), 0)).where(
+            LedgerEntry.account == account, LedgerEntry.direction == direction,
+            LedgerEntry.created_at < at)) or 0
     return total("credit") - total("debit")

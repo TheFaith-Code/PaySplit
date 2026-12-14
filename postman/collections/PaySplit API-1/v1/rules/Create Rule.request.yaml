@@ -1,0 +1,57 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/v1/rules"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "recipient_id": "string",
+      "kind": "remainder",
+      "value": 0,
+      "priority": 0
+    }
+  $type: |-
+    {
+      "title": "RuleIn",
+      "type": "object",
+      "properties": {
+        "recipient_id": {
+          "type": "string",
+          "title": "Recipient Id"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "percent",
+            "fixed",
+            "remainder"
+          ],
+          "title": "Kind"
+        },
+        "value": {
+          "type": "integer",
+          "minimum": 0,
+          "title": "Value",
+          "description": "percent: basis points (1000 = 10%). fixed: kobo. remainder: ignored."
+        },
+        "priority": {
+          "type": "integer",
+          "title": "Priority"
+        }
+      },
+      "required": [
+        "recipient_id",
+        "kind"
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearerToken}}"
+settings: {}
+examples: ./.resources/Create Rule.resources/examples
+order: 2000

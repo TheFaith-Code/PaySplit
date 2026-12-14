@@ -5,9 +5,23 @@ services:
     plan: free
     healthCheckPath: /health
     envVars:
+      - { key: ENVIRONMENT, value: production }
       - { key: DATABASE_URL, sync: false }      # Neon connection string
-      - { key: JWT_SECRET, generateValue: true }
+      - { key: JWT_SECRET, generateValue: true } # 64 hex chars
+      - { key: APP_BASE_URL, sync: false }       # e.g. https://paysplit-api.onrender.com
       - { key: PAYMENT_PROVIDER, value: paystack }
       - { key: PAYSTACK_SECRET_KEY, sync: false }
-      - { key: EMBEDDED_WORKER, value: "true" } # free tier has no separate worker
+      - { key: ALLOW_SIMULATED_PAYIN, value: "true" } # demo sandbox pay-ins; false at launch
+      - { key: KYC_PROVIDER, value: dojah }
+      - { key: DOJAH_APP_ID, sync: false }
+      - { key: DOJAH_SECRET_KEY, sync: false }
+      - { key: EMBEDDED_WORKER, value: "true" }  # free tier has no separate worker
       - { key: CORS_ORIGINS, value: "*" }        # set your web client origin in production
+      - { key: EMAIL_ENABLED, value: "true" }
+      - { key: SMTP_HOST, value: smtp.zeptomail.com }
+      - { key: SMTP_PORT, value: "465" }
+      - { key: SMTP_USE_SSL, value: "true" }
+      - { key: SMTP_USER, value: emailapikey }
+      - { key: SMTP_PASSWORD, sync: false }
+      - { key: MAIL_FROM, value: noreply@talentnation.ai }
+      - { key: MAIL_FROM_NAME, value: PaySplit }

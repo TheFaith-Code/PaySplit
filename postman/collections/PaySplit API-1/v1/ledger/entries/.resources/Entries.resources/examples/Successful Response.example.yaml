@@ -1,0 +1,93 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/v1/ledger/entries?limit=50"
+  method: GET
+  headers:
+    - key: Accept
+      value: application/json
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+  queryParams:
+    limit: "50"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      [
+        {
+          "id": "string",
+          "txn_id": "string",
+          "account": "string",
+          "direction": "string",
+          "amount": 7750,
+          "memo": "string",
+          "created_at": "1982-10-25T07:42:44.757Z"
+        },
+        {
+          "id": "string",
+          "txn_id": "string",
+          "account": "string",
+          "direction": "string",
+          "amount": 6098,
+          "memo": "string",
+          "created_at": "2017-11-24T00:00:08.418Z"
+        }
+      ]
+    $type: |-
+      {
+        "type": "array",
+        "title": "Response Entries V1 Ledger Entries Get",
+        "items": {
+          "title": "LedgerEntryOut",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "title": "Id"
+            },
+            "txn_id": {
+              "type": "string",
+              "title": "Txn Id"
+            },
+            "account": {
+              "type": "string",
+              "title": "Account"
+            },
+            "direction": {
+              "type": "string",
+              "title": "Direction"
+            },
+            "amount": {
+              "type": "integer",
+              "title": "Amount"
+            },
+            "memo": {
+              "type": "string",
+              "title": "Memo"
+            },
+            "created_at": {
+              "type": "string",
+              "title": "Created At",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "id",
+            "txn_id",
+            "account",
+            "direction",
+            "amount",
+            "memo",
+            "created_at"
+          ]
+        }
+      }
+order: 1000

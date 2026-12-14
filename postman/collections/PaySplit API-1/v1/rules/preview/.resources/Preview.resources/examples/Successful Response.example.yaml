@@ -1,0 +1,84 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/v1/rules/preview"
+  method: POST
+  headers:
+    - key: Content-Type
+      value: application/json
+    - key: Accept
+      value: application/json
+    - key: Authorization
+      value: Bearer <token>
+      description: "Added as a part of security scheme: bearer"
+  body:
+    type: json
+    content: |-
+      {
+        "amount": 416
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "allocations": [
+          {
+            "rule_id": "string",
+            "recipient_id": "string",
+            "amount": 6775
+          },
+          {
+            "rule_id": "string",
+            "recipient_id": "string",
+            "amount": 8818
+          }
+        ],
+        "unallocated": 622
+      }
+    $type: |-
+      {
+        "title": "PreviewOut",
+        "type": "object",
+        "properties": {
+          "allocations": {
+            "type": "array",
+            "title": "Allocations",
+            "items": {
+              "title": "AllocationOut",
+              "type": "object",
+              "properties": {
+                "rule_id": {
+                  "type": "string",
+                  "title": "Rule Id"
+                },
+                "recipient_id": {
+                  "type": "string",
+                  "title": "Recipient Id"
+                },
+                "amount": {
+                  "type": "integer",
+                  "title": "Amount"
+                }
+              },
+              "required": [
+                "rule_id",
+                "recipient_id",
+                "amount"
+              ]
+            }
+          },
+          "unallocated": {
+            "type": "integer",
+            "title": "Unallocated"
+          }
+        },
+        "required": [
+          "allocations",
+          "unallocated"
+        ]
+      }
+order: 1000

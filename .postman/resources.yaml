@@ -1,0 +1,15 @@
+# Use this workspace to collaborate
+workspace:
+  id: 3b8d1b40-9768-45aa-876f-20af707d5cd9
+
+localResources:
+  specs:
+    - ../api/openapi.json
+    - ../postman/specs/PaySplit API/index.json
+    - ../postman/specs/PaySplit API-1/index.json
+  collections:
+    - ../docs/PaySplit API
+resourceNameMappings:
+  specs:
+    - ../postman/specs/PaySplit API/index.json: PaySplit API
+    - ../postman/specs/PaySplit API-1/index.json: PaySplit API

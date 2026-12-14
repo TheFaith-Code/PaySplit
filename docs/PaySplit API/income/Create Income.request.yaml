@@ -1,0 +1,19 @@
+$kind: http-request
+description: ""
+url: "{{base_url}}/v1/income"
+method: POST
+headers:
+  content-type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "amount": 60000000,
+      "pay_day": 25,
+      "start_date": {}
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 2000

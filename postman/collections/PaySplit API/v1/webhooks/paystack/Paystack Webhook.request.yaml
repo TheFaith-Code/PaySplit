@@ -1,0 +1,27 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/v1/webhooks/paystack"
+method: POST
+headers:
+  - key: x-paystack-signature
+    value: ""
+    disabled: false
+    description: ""
+    $type: |-
+      {
+        "type": "object",
+        "properties": {
+          "value": {
+            "title": "X-Paystack-Signature",
+            "type": "string"
+          }
+        }
+      }
+  - key: Accept
+    value: application/json
+body:
+  type: text
+  content: ""
+settings: {}
+examples: ./.resources/Paystack Webhook.resources/examples
+order: 1000
